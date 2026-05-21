@@ -1,0 +1,45 @@
+generator client {
+    provider   = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mongodb"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    email     String   @unique
+    name      String
+    avatar    String?
+    role      String   @default("TEACHER")
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Assignment {
+    id                     String   @id @default(auto()) @map("_id") @db.ObjectId
+    title                  String
+    dueDate                DateTime
+    questionTypes          Json     // Array of { type: string, count: number, marks: number }
+    additionalInstructions String?
+    fileUrl                String?  // Optional uploaded file path
+    status                 String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+    questions              Json?    // Array of sections containing questions
+    answerKey              Json?    // Optional answer key / solutions
+    createdAt              DateTime @default(now())
+    updatedAt              DateTime @updatedAt
+    results                Result[]
+}
+
+model Result {
+    id           String     @id @default(auto()) @map("_id") @db.ObjectId
+    assignmentId String     @db.ObjectId
+    assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+    studentName  String
+    rollNumber   String
+    section      String
+    answers      Json       // Map of questionId -> studentAnswer
+    score        Int?       // Optional calculated score
+    submittedAt  DateTime   @default(now())
+}
